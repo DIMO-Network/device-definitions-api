@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/device-definitions-api
   pullPolicy: IfNotPresent
-  tag: 4b30a8c
+  tag: 4d743f7
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
