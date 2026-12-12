@@ -19,7 +19,7 @@ env:
   REDIS_USER: default
   REDIS_CLUSTER_MODE: true
   REDIS_TLS: true
-  KAFKA_BROKERS: kafka-prod-dimo-kafka-kafka-brokers:9092
+  KAFKA_BROKERS: kafka-prod-dimo-kafka-kafka-bootstrap:9092
   DEFINITIONS_CATALOG_URL: https://definitions.dimo.org
   DEFINITIONS_WORKER_URL: https://definitions.dimo.org
   SEARCH_SERVICE_DEVICE_DEFINITION_INDEX: definitions_v2_prod
