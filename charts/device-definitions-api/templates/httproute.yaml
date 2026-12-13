@@ -1,0 +1,65 @@
+{{- /*
+Public HTTPS entry for this app: an HTTPRoute on the shared Gateway ingress/public (listener https).
+Values (route:): enabled, hostnames, paths [{path, type}] (default PathPrefix /), cors {allowOrigins,
+allowCredentials (default true), allowMethods, allowHeaders, maxAge}, timeout (upstream response-header wait,
+default 60s from Traefik), dns {proxied (default true), ttl}, port / serviceName overrides.
+retry.attempts 2 = three tries on connection errors, as before.
+*/ -}}
+{{- with .Values.route }}
+{{- if .enabled }}
+{{- $chart := $.Chart.Name }}
+{{- $annotations := dict }}
+{{- with .dns }}
+{{- if and (hasKey . "proxied") (not .proxied) }}
+{{- $_ := set $annotations "external-dns.alpha.kubernetes.io/cloudflare-proxied" "false" }}
+{{- end }}
+{{- with .ttl }}
+{{- $_ := set $annotations "external-dns.alpha.kubernetes.io/ttl" (toString .) }}
+{{- end }}
+{{- end }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include (printf "%s.fullname" $chart) $ }}
+  labels:
+    {{- include (printf "%s.labels" $chart) $ | nindent 4 }}
+  {{- with $annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    - name: public
+      namespace: ingress
+      sectionName: {{ .sectionName | default "https" }}
+  hostnames:
+    {{- toYaml .hostnames | nindent 4 }}
+  rules:
+    - matches:
+        {{- range (.paths | default (list (dict "path" "/" "type" "PathPrefix"))) }}
+        - path:
+            type: {{ .type }}
+            value: {{ .path | quote }}
+        {{- end }}
+      {{- with .cors }}
+      {{- $cors := dict "allowOrigins" .allowOrigins
+            "allowCredentials" (ternary .allowCredentials true (hasKey . "allowCredentials"))
+            "allowMethods" (.allowMethods | default (list "GET" "PUT" "POST" "DELETE" "PATCH" "OPTIONS"))
+            "allowHeaders" (.allowHeaders | default (list "DNT" "Keep-Alive" "User-Agent" "X-Requested-With" "If-Modified-Since" "Cache-Control" "Content-Type" "Range" "Authorization"))
+            "maxAge" (.maxAge | default 1728000) }}
+      filters:
+        - type: CORS
+          cors:
+            {{- toYaml $cors | nindent 12 }}
+      {{- end }}
+      {{- with .timeout }}
+      timeouts:
+        backendRequest: {{ . }}
+      {{- end }}
+      retry:
+        attempts: 2
+      backendRefs:
+        - name: {{ .serviceName | default (include (printf "%s.fullname" $chart) $) }}
+          port: {{ .port | default (dig "ports" "http" "port" 8080 ($.Values.service | default dict)) }}
+{{- end }}
+{{- end }}
