@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/device-definitions-api
   pullPolicy: IfNotPresent
-  tag: f48332f
+  tag: '73e2256'
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -116,12 +116,10 @@ serviceMonitor:
   port: mon-http
   interval: 30s
 jobs: []
-
-# Public entry on the shared Gateway (templates/httproute.yaml); the Ingress stays until the switch.
 route:
   enabled: true
   hostnames:
-  - device-definitions-api.dev.dimo.zone
+    - device-definitions-api.dev.dimo.zone
   paths:
-  - path: /
-    type: PathPrefix
+    - path: /
+      type: PathPrefix
