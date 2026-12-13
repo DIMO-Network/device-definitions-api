@@ -55,3 +55,12 @@ affinity: {}
 podDisruptionBudget:
   minAvailable: 1
 jobs: []
+
+# Public entry on the shared Gateway (templates/httproute.yaml); the Ingress stays until the switch.
+route:
+  enabled: true
+  hostnames:
+  - device-definitions-api.dimo.zone
+  paths:
+  - path: /
+    type: PathPrefix
