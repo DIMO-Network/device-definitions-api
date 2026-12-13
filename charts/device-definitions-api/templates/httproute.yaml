@@ -1,9 +1,9 @@
 {{- /*
 Public HTTPS entry for this app: an HTTPRoute on the shared Gateway ingress/public (listener https).
 Values (route:): enabled, hostnames, paths [{path, type}] (default PathPrefix /), cors {allowOrigins,
-allowCredentials (default true), allowMethods, allowHeaders, maxAge}, timeout (upstream response-header wait,
+allowCredentials (default true; false with "*", and true with "*" is refused), allowMethods, allowHeaders, maxAge}, timeout (upstream response-header wait,
 default 60s from Traefik), dns {proxied (default true), ttl}, port / serviceName overrides.
-retry.attempts 2 = three tries on connection errors, as before.
+retry.attempts 2 = three tries on connection errors.
 */ -}}
 {{- with .Values.route }}
 {{- if .enabled }}
@@ -42,8 +42,12 @@ spec:
             value: {{ .path | quote }}
         {{- end }}
       {{- with .cors }}
+      {{- $wildcard := has "*" .allowOrigins }}
+      {{- if and $wildcard .allowCredentials }}
+      {{- fail "route.cors: allowCredentials with allowOrigins \"*\" lets any site make credentialed requests (Traefik echoes the origin); list the origins instead" }}
+      {{- end }}
       {{- $cors := dict "allowOrigins" .allowOrigins
-            "allowCredentials" (ternary .allowCredentials true (hasKey . "allowCredentials"))
+            "allowCredentials" (ternary .allowCredentials (not $wildcard) (hasKey . "allowCredentials"))
             "allowMethods" (.allowMethods | default (list "GET" "PUT" "POST" "DELETE" "PATCH" "OPTIONS"))
             "allowHeaders" (.allowHeaders | default (list "DNT" "Keep-Alive" "User-Agent" "X-Requested-With" "If-Modified-Since" "Cache-Control" "Content-Type" "Range" "Authorization"))
             "maxAge" (.maxAge | default 1728000) }}

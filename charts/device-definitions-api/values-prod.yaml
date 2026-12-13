@@ -24,19 +24,6 @@ env:
   DEFINITIONS_WORKER_URL: https://definitions.dimo.org
   SEARCH_SERVICE_DEVICE_DEFINITION_INDEX: definitions_v2_prod
   IDENTITY_API_URL: https://identity-api.dimo.zone/query
-ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    nginx.ingress.kubernetes.io/auth-tls-secret: ingress/cf-origin-ca
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    external-dns.alpha.kubernetes.io/hostname: device-definitions-api.dimo.zone
-  hosts:
-    - host: device-definitions-api.dimo.zone
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-  tls: []
 resources:
   limits:
     cpu: 500m
@@ -56,7 +43,7 @@ podDisruptionBudget:
   minAvailable: 1
 jobs: []
 
-# Public entry on the shared Gateway (templates/httproute.yaml); the Ingress stays until the switch.
+# Public entry on the shared Gateway (templates/httproute.yaml).
 route:
   enabled: true
   hostnames:
