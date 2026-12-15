@@ -4,7 +4,7 @@ replicaCount: 2
 image:
   repository: dimozone/device-definitions-api
   pullPolicy: IfNotPresent
-  tag: 4b30a8c
+  tag: 9297b99
 env:
   ENVIRONMENT: prod
   PORT: '8080'
@@ -42,12 +42,10 @@ affinity: {}
 podDisruptionBudget:
   minAvailable: 1
 jobs: []
-
-# Public entry on the shared Gateway (templates/httproute.yaml).
 route:
   enabled: true
   hostnames:
-  - device-definitions-api.dimo.zone
+    - device-definitions-api.dimo.zone
   paths:
-  - path: /
-    type: PathPrefix
+    - path: /
+      type: PathPrefix
