@@ -1,5 +1,9 @@
-FROM golang:1.27 AS build
-
+FROM --platform=$BUILDPLATFORM golang:1.27 AS build
+# Runs on the build machine and cross-compiles for the target platform,
+# so an arm64 image builds without emulation.
+ARG TARGETOS
+ARG TARGETARCH
+ENV GOOS=$TARGETOS GOARCH=$TARGETARCH
 RUN useradd -u 10001 dimo
 
 WORKDIR /go/src/github.com/DIMO-Network/device-definitions-api/
