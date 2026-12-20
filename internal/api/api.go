@@ -22,6 +22,7 @@ import (
 	"github.com/DIMO-Network/device-definitions-api/internal/core/services"
 	"github.com/DIMO-Network/device-definitions-api/internal/infrastructure/db/repositories"
 	"github.com/DIMO-Network/device-definitions-api/internal/infrastructure/gateways"
+	"github.com/DIMO-Network/server-garage/pkg/fibercommon"
 	"github.com/DIMO-Network/shared/pkg/db"
 	swagger "github.com/arsmn/fiber-swagger/v2"
 	"github.com/gofiber/adaptor/v2"
@@ -110,6 +111,8 @@ func Run(ctx context.Context, logger zerolog.Logger, settings *config.Settings) 
 
 	//fiber
 	app := fiber.New(common.FiberConfig(settings.Environment != "local"))
+	// First middleware: bound request body decompression before anything reads the body.
+	app.Use(fibercommon.DecompressionLimit(0))
 	app.Use(cors.New())
 	app.Use(metrics.HTTPMetricsPrometheusMiddleware)
 	app.Use(recover.New())
@@ -154,6 +157,7 @@ func Run(ctx context.Context, logger zerolog.Logger, settings *config.Settings) 
 // startMonitoringServer start server for monitoring endpoints. Could likely be moved to shared lib.
 func startMonitoringServer(logger zerolog.Logger, settings *config.Settings) {
 	monApp := fiber.New(fiber.Config{DisableStartupMessage: true})
+	monApp.Use(fibercommon.DecompressionLimit(0))
 
 	monApp.Get("/metrics", adaptor.HTTPHandler(promhttp.Handler()))
 
